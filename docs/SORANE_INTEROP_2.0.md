@@ -1,0 +1,3 @@
+# Verification of OXE 2.0 development copy against Sorane 1.2.0
+
+The Sorane 1.2.0 ignored Rust interop tests were run with `OXE_INTEROP_LIB` pointing to this development copy's `build/install/OpenXrossEngine/lib`, produced by `gradlew installDist --offline`. All four `cargo test --offline -p sorane-engine oxe -- --ignored --nocapture --test-threads=1` tests passed. They exercise real OXE Java clients with SoraneDB and XrossDB HTTP servers, Quicluster request and approval in both directions, shared AUTO assignments, and leader failover with a fake Gateway. They do not cover live Discord, physical machines, network partition, or production data migration.

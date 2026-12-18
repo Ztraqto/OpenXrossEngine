@@ -1,0 +1,30 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.ztraqto'
+version = '1.0.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenLocal { content { includeModule 'com.ztraqto.openxross', 'openxross-engine' } }
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly 'com.ztraqto.openxross:openxross-engine:2.0.0'
+}
+
+jar {
+    archiveBaseName.set('OpenXrossSystemPluginTemplate')
+    archiveVersion.set(version)
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}

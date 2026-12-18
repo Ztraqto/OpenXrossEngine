@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "projectId": "demo",
+  "revision": 0,
+  "assets": [
+    {
+      "id": "welcome",
+      "type": "discord.embed",
+      "typeVersion": 1,
+      "data": {
+        "title": "Welcome",
+        "description": "Hello 🌸",
+        "color": 5793266,
+        "fields": [
+          {
+            "name": "Status",
+            "value": "Ready",
+            "inline": true
+          }
+        ]
+      },
+      "references": []
+    },
+    {
+      "id": "reply",
+      "type": "discord.message",
+      "typeVersion": 1,
+      "data": {
+        "content": "Hello",
+        "embeds": [
+          "welcome"
+        ]
+      },
+      "references": [
+        "welcome"
+      ]
+    },
+    {
+      "id": "hello",
+      "type": "discord.command",
+      "typeVersion": 1,
+      "data": {
+        "name": "hello",
+        "description": "Say hello",
+        "reply": "reply",
+        "ephemeral": true
+      },
+      "references": [
+        "reply"
+      ]
+    }
+  ]
+}

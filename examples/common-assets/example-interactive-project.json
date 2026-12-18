@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "projectId": "interactive",
+  "revision": 0,
+  "assets": [
+    {
+      "id": "welcome",
+      "type": "discord.embed",
+      "typeVersion": 1,
+      "data": {
+        "title": "Welcome",
+        "description": "Hello 🌸",
+        "color": 5793266,
+        "fields": [
+          {
+            "name": "Status",
+            "value": "Ready",
+            "inline": true
+          }
+        ],
+        "url": "https://example.com/",
+        "author": {
+          "name": "Author 🌸",
+          "url": "https://example.com/author",
+          "iconUrl": "https://example.com/icon.png"
+        },
+        "footer": {
+          "text": "Footer",
+          "iconUrl": "https://example.com/footer.png"
+        },
+        "image": "https://example.com/image.png",
+        "thumbnail": "https://example.com/thumb.png"
+      },
+      "references": []
+    },
+    {
+      "id": "reply",
+      "type": "discord.message",
+      "typeVersion": 1,
+      "data": {
+        "content": "Hello",
+        "embeds": [
+          "welcome"
+        ],
+        "components": "controls"
+      },
+      "references": [
+        "welcome",
+        "controls"
+      ]
+    },
+    {
+      "id": "hello",
+      "type": "discord.command",
+      "typeVersion": 1,
+      "data": {
+        "name": "hello",
+        "description": "Say hello",
+        "reply": "reply",
+        "ephemeral": true,
+        "options": [
+          {
+            "name": "text",
+            "description": "Text",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "integer",
+            "description": "Integer",
+            "type": "integer",
+            "required": false
+          },
+          {
+            "name": "boolean",
+            "description": "Boolean",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "name": "user",
+            "description": "User",
+            "type": "user",
+            "required": false
+          },
+          {
+            "name": "channel",
+            "description": "Channel",
+            "type": "channel",
+            "required": false
+          },
+          {
+            "name": "role",
+            "description": "Role",
+            "type": "role",
+            "required": false
+          },
+          {
+            "name": "number",
+            "description": "Number",
+            "type": "number",
+            "required": false
+          }
+        ]
+      },
+      "references": [
+        "reply"
+      ]
+    },
+    {
+      "id": "controls",
+      "type": "discord.components",
+      "typeVersion": 1,
+      "data": {
+        "rows": [
+          [
+            {
+              "id": "continue",
+              "label": "Continue 🌸",
+              "style": "primary"
+            },
+            {
+              "id": "cancel",
+              "label": "Cancel",
+              "style": "danger",
+              "disabled": true
+            },
+            {
+              "label": "Documentation",
+              "style": "link",
+              "url": "https://example.com/docs"
+            }
+          ]
+        ]
+      },
+      "references": []
+    }
+  ]
+}

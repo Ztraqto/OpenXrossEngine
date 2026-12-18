@@ -1,0 +1,281 @@
+
+// 1.6.1 release-completeness guard. These classes are part of the active
+// runtime/API surface and were unintentionally absent from the 1.6.0 source tree.
+def required161RuntimeSources = [
+    'src/main/java/com/ztraqto/openxross/api/runtime/XrossRole.java',
+    'src/main/java/com/ztraqto/openxross/api/runtime/XrossRuntime.java',
+    'src/main/java/com/ztraqto/openxross/core/audio/data/GuildVoiceConfig.java',
+    'src/main/java/com/ztraqto/openxross/core/audio/data/SystemVoiceConfig.java',
+    'src/main/java/com/ztraqto/openxross/runtime/PrivacyCacheConfiguration.java',
+    'src/main/java/com/ztraqto/openxross/runtime/XrossBotRuntime.java',
+    'src/main/java/com/ztraqto/openxross/runtime/XrossDatabaseRuntime.java',
+    'src/main/java/com/ztraqto/openxross/runtime/cluster/XrossClusterLease.java',
+    'src/main/java/com/ztraqto/openxross/runtime/cluster/XrossClusterManager.java',
+    'src/main/java/com/ztraqto/openxross/runtime/cluster/XrossClusterNodeRecord.java',
+    'src/main/java/com/ztraqto/openxross/runtime/cluster/XrossClusterPlanner.java',
+    'src/main/java/com/ztraqto/openxross/runtime/cluster/XrossClusterTopology.java',
+    'src/main/java/com/ztraqto/openxross/runtime/cluster/XrossDbClusterStore.java',
+    'src/main/java/com/ztraqto/openxross/runtime/cluster/XrossOrchestrator.java',
+    'src/main/java/com/ztraqto/openxross/runtime/shard/DiscordGatewayBotInfo.java',
+    'src/main/java/com/ztraqto/openxross/runtime/shard/DiscordGatewayBotInfoClient.java',
+    'src/main/java/com/ztraqto/openxross/runtime/shard/ShardAutoScaler.java'
+]
+
+def forbiddenLegacyTrustSources = [
+    'src/main/java/com/ztraqto/openxross/api/plugin/PluginPermission.java',
+    'src/main/java/com/ztraqto/openxross/service/PluginApprovalQueue.java',
+    'src/main/java/com/ztraqto/openxross/service/PluginApprovalService.java'
+]
+
+tasks.register('verifyReleaseCompleteness161') {
+    doLast {
+        required161RuntimeSources.each { relativePath ->
+            if (!file(relativePath).isFile()) {
+                throw new GradleException("Required 1.6.1 runtime source is missing: ${relativePath}")
+            }
+        }
+        forbiddenLegacyTrustSources.each { relativePath ->
+            if (file(relativePath).exists()) {
+                throw new GradleException("Removed legacy trust-model source must stay absent: ${relativePath}")
+            }
+        }
+    }
+}
+
+// Public source is an explicit allowlist. Runtime folders and arbitrary root files
+// never become release inputs, even when they are untracked or git-ignored.
+// Explicit public source allowlist; generated state and deployment credentials stay out.
+def releaseSources = fileTree(projectDir) {
+    include 'README.md', 'LICENSE', 'NOTICE', 'SECURITY.md', 'CONTRIBUTING.md', 'THIRD_PARTY_NOTICES.md', 'OPEN_SOURCE_READINESS.md', 'PUBLISHING_MAVEN_CENTRAL.md', '.gitignore'
+    include 'docs/*.md', 'build.gradle', 'settings.gradle', 'gradle.lockfile'
+    include 'gradlew', 'gradlew.bat', 'release.bat', 'build-release.bat', 'package-release.bat'
+    include 'init-gradle-wrapper.bat', 'init-gradle-wrapper.sh', 'init-gradle-wrapper.ps1', 'xross.config.example.json'
+    include 'gradle/release.gradle', 'gradle/verification-metadata.xml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle/wrapper/gradle-wrapper.jar'
+    include 'src/**/*.java', 'src/main/resources/**/*.json', 'src/test/resources/**/*.json'
+    include 'examples/**/README.md', 'examples/**/build.gradle', 'examples/**/settings.gradle', 'examples/**/src/**/*.java', 'examples/**/src/main/resources/**/*.json', 'examples/**/*.example.json', 'examples/common-assets/*.json'
+    include 'system-plugins/README.md', 'system-plugins/.gitkeep'
+    exclude '**/.git/**', '**/.gradle/**', '**/build/**', 'data/**', 'logs/**', 'plugins/**'
+    exclude '**/.env*', '**/*.pem', '**/*.key', '**/*.p12', '**/*.pfx', '**/*.jks', '**/*.eeob'
+    exclude '**/xross.config.json', '**/xross.config.local.json', '**/*.aits.config.json', '**/*.aits.settings.json', '**/*.quick-join.json', '**/*.quicluster.json'
+    exclude 'eeob/**', 'eeob.quarantine-*/**', 'docs/HISTORY.md', 'docs/ENGINE_ALIGNMENT.md'
+}
+def githubSources = releaseSources
+
+// Fail the public archive build on common credential formats. This is a
+// preventative check, not a substitute for reviewing the publication diff.
+tasks.register('scanPublicSourceSecrets') {
+    inputs.files(githubSources)
+    doLast {
+        def patterns = [
+            ~/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,
+            ~/gh[pousr]_[A-Za-z0-9_]{30,}/,
+            ~/AKIA[0-9A-Z]{16}/,
+            ~/(?<![\w-])[\w-]{24,28}\.[\w-]{6}\.[\w-]{25,}(?![\w-])/
+        ]
+        githubSources.each { source ->
+            if (source.name.endsWith('.jar')) return
+            def content = source.getText('UTF-8')
+            if (patterns.any { (content =~ it).find() }) {
+                throw new GradleException("Possible credential in public input: ${projectDir.toPath().relativize(source.toPath())}")
+            }
+        }
+    }
+}
+
+// 1.8.0: EEOB sources must be in both source archives. A broad '**/eeob/**'
+// exclude once removed them silently; the runtime store is excluded at the root only.
+def required180Sources = [
+    'src/main/java/com/ztraqto/openxross/api/eeob/EeobFiles.java',
+    'src/main/java/com/ztraqto/openxross/core/eeob/EeobCrypto.java',
+    'src/main/java/com/ztraqto/openxross/core/eeob/EeobRuntime.java',
+    'src/main/java/com/ztraqto/openxross/core/eeob/EeobStore.java',
+    'docs/EEOB_1.8.0.md'
+]
+
+tasks.register('verifyReleaseCompleteness180') {
+    doLast {
+        [release: releaseSources, github: githubSources].each { label, tree ->
+            def paths = tree.files.collect { projectDir.toPath().relativize(it.toPath()).toString().replace(File.separatorChar, '/' as char) } as Set
+            required180Sources.each { relativePath ->
+                if (!paths.contains(relativePath)) {
+                    throw new GradleException("Required 1.8.0 source is missing from the ${label} source set: ${relativePath}")
+                }
+            }
+        }
+    }
+}
+
+// 1.9.0: Ring Rollout sources, shared vectors and specification in both source archives.
+def required190Sources = [
+    'src/main/java/com/ztraqto/openxross/api/rollout/Ring.java',
+    'src/main/java/com/ztraqto/openxross/api/rollout/RingRollout.java',
+    'src/main/java/com/ztraqto/openxross/core/rollout/RingRolloutEngine.java',
+    'src/main/java/com/ztraqto/openxross/core/rollout/RolloutPolicy.java',
+    'src/main/java/com/ztraqto/openxross/service/RingRolloutService.java',
+    'src/test/resources/ringrollout/vectors.json',
+    'docs/RING_ROLLOUT_1.9.0.md'
+]
+
+tasks.register('verifyReleaseCompleteness190') {
+    doLast {
+        [release: releaseSources, github: githubSources].each { label, tree ->
+            def paths = tree.files.collect { projectDir.toPath().relativize(it.toPath()).toString().replace(File.separatorChar, '/' as char) } as Set
+            required190Sources.each { relativePath ->
+                if (!paths.contains(relativePath)) {
+                    throw new GradleException("Required 1.9.0 source is missing from the ${label} source set: ${relativePath}")
+                }
+            }
+        }
+    }
+}
+
+tasks.register('verifyReleaseInputs') {
+    dependsOn 'verifyReleaseCompleteness161', 'verifyReleaseCompleteness180', 'verifyReleaseCompleteness190', 'verifyReleaseCompleteness191', 'scanPublicSourceSecrets'
+    inputs.files(releaseSources)
+    doLast {
+        def root = projectDir.toPath().toRealPath()
+        releaseSources.each { source ->
+            def path = source.toPath()
+            if (!path.toRealPath().startsWith(root)) {
+                throw new GradleException("Release input resolves outside the project: ${source.name}")
+            }
+            def cursor = path
+            while (cursor != null && cursor != projectDir.toPath()) {
+                if (java.nio.file.Files.isSymbolicLink(cursor)) {
+                    throw new GradleException("Symbolic links are not release inputs: ${source.name}")
+                }
+                cursor = cursor.parent
+            }
+        }
+    }
+}
+
+tasks.register('sourceReleaseZip', Zip) {
+    dependsOn 'verifyReleaseInputs'
+    archiveFileName = "OpenXrossEngine-${project.version}-source.zip"
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    from releaseSources
+}
+
+
+
+// 1.7.1: every release must ship its own changelog, manifest, build verification
+// and migration note, and the GitHub allow-list must actually contain them.
+def requiredReleaseDocuments = ['README.md', 'SECURITY.md', 'CONTRIBUTING.md', 'docs/QUICLUSTER.md']
+
+tasks.register('verifyReleaseDocuments') {
+    doLast {
+        def githubPaths = githubSources.files.collect { projectDir.toPath().relativize(it.toPath()).toString().replace(File.separatorChar, '/' as char) } as Set
+        requiredReleaseDocuments.each { relativePath ->
+            if (!file(relativePath).isFile() || !githubPaths.contains(relativePath)) {
+                throw new GradleException("Required release document is missing: ${relativePath}")
+            }
+        }
+    }
+}
+
+tasks.register('verifyGithubReleaseInputs') {
+    dependsOn 'verifyReleaseCompleteness161', 'verifyReleaseCompleteness180', 'verifyReleaseCompleteness190', 'verifyReleaseCompleteness191', 'verifyReleaseDocuments', 'scanPublicSourceSecrets'
+    inputs.files(githubSources)
+    doLast {
+        def root = projectDir.toPath().toRealPath()
+        githubSources.each { source ->
+            def path = source.toPath()
+            if (!path.toRealPath().startsWith(root)) {
+                throw new GradleException("GitHub release input resolves outside the project: ${source.name}")
+            }
+            def cursor = path
+            while (cursor != null && cursor != projectDir.toPath()) {
+                if (java.nio.file.Files.isSymbolicLink(cursor)) {
+                    throw new GradleException("Symbolic links are not GitHub release inputs: ${source.name}")
+                }
+                cursor = cursor.parent
+            }
+        }
+    }
+}
+
+tasks.register('githubSourceZip', Zip) {
+    dependsOn 'verifyGithubReleaseInputs'
+    archiveFileName = "OpenXrossEngine-${project.version}-github-source.zip"
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    from githubSources
+}
+
+tasks.register('stageRelease', Sync) {
+    dependsOn 'build', 'sourcesJar', 'javadocJar', 'sourceReleaseZip', 'githubSourceZip'
+    into layout.buildDirectory.dir('release')
+    from tasks.named('jar')
+    from tasks.named('sourcesJar')
+    from tasks.named('javadocJar')
+    from tasks.named('sourceReleaseZip')
+    from tasks.named('githubSourceZip')
+    from('LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md')
+    from(['docs/COMMON_ASSETS.md', 'docs/QUICLUSTER.md']) { into 'docs' }
+    from('examples/common-assets') { into 'examples/common-assets' }
+}
+
+// SHA-256 of the binary jar and every distribution archive, in `sha256sum` format.
+tasks.register('releaseChecksums') {
+    dependsOn 'jar', 'distZip', 'distTar', 'sourceReleaseZip', 'githubSourceZip'
+    def output = layout.buildDirectory.file("distributions/SHA256SUMS-${project.version}.txt")
+    ['jar', 'distZip', 'distTar', 'sourceReleaseZip', 'githubSourceZip'].each { name ->
+        inputs.files(tasks.named(name))
+    }
+    outputs.file(output)
+    doLast {
+        def inputs = [tasks.named('jar').get().archiveFile.get().asFile]
+        inputs += ['distZip', 'distTar', 'sourceReleaseZip', 'githubSourceZip'].collect {
+            tasks.named(it).get().archiveFile.get().asFile
+        }
+        def lines = inputs.collect { artifact ->
+            def digest = java.security.MessageDigest.getInstance('SHA-256')
+            artifact.withInputStream { stream ->
+                byte[] buffer = new byte[65536]
+                int read
+                while ((read = stream.read(buffer)) > 0) digest.update(buffer, 0, read)
+            }
+            "${digest.digest().encodeHex()}  ${artifact.name}"
+        }
+        output.get().asFile.text = lines.join('\n') + '\n'
+        lines.each { logger.lifecycle(it) }
+    }
+}
+
+// 1.9.1 shared settings must be included in both public source archives.
+tasks.register('verifyReleaseCompleteness191') {
+    doLast {
+        def required = [
+            'src/main/java/com/ztraqto/openxross/service/SharedSettingsSyncService.java',
+            'src/main/java/com/ztraqto/openxross/service/SharedSettingsObserver.java',
+            'src/test/java/com/ztraqto/openxross/service/SharedSettingsSyncServiceTest.java',
+            'docs/SHARED_SETTINGS_1.9.1.md'
+        ]
+        [releaseSources, githubSources].each { sources ->
+            def paths = sources.files.collect { projectDir.toPath().relativize(it.toPath()).toString().replace(File.separatorChar, '/' as char) } as Set
+            required.each { path ->
+                if (!file(path).isFile() || !paths.contains(path)) {
+                    throw new GradleException("Required 1.9.1 release source is missing: ${path}")
+                }
+            }
+        }
+    }
+}
+
+// Common Assets resources and operation contract must survive both public source allowlists.
+tasks.register('verifyReleaseCompleteness1101') {
+    doLast {
+        def required = ['src/main/java/com/ztraqto/openxross/api/assets/CommonAssets.java',
+                        'src/main/java/com/ztraqto/openxross/api/assets/CommonAssetWorkspace.java',
+                        'src/main/resources/common-assets/builtin-types.json',
+                        'src/main/resources/common-assets/editor-operations.json',
+                        'src/test/resources/common-assets/validation-vectors.json',
+                        'docs/COMMON_ASSETS.md', 'examples/common-assets/example-project.json']
+        [releaseSources, githubSources].each { sources ->
+            def paths = sources.files.collect { projectDir.toPath().relativize(it.toPath()).toString().replace(File.separatorChar, '/' as char) } as Set
+            required.each { path -> if (!paths.contains(path)) throw new GradleException("Missing Common Assets release input: ${path}") }
+        }
+    }
+}
+tasks.named('verifyReleaseInputs') { dependsOn 'verifyReleaseCompleteness1101' }
+tasks.named('verifyGithubReleaseInputs') { dependsOn 'verifyReleaseCompleteness1101' }

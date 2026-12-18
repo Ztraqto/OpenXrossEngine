@@ -1,0 +1,306 @@
+{
+  "contractVersion": 1,
+  "protocol": 1,
+  "routing": {
+    "workspace": "invoke(operation, arguments)",
+    "project": "workspace.invoke(operation, {projectId, arguments})",
+    "singleProject": "CommonAssetOperations.invoke(operation, arguments)"
+  },
+  "operations": [
+    {
+      "operation": "capabilities",
+      "scope": "workspace",
+      "readOnly": true,
+      "argumentsSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "description": "Discover protocol and operation names."
+    },
+    {
+      "operation": "operations.describe",
+      "scope": "workspace",
+      "readOnly": true,
+      "argumentsSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "description": "Get this machine-readable operation contract."
+    },
+    {
+      "operation": "workspace.list",
+      "scope": "workspace",
+      "readOnly": true,
+      "argumentsSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "description": "List open project IDs."
+    },
+    {
+      "operation": "workspace.open",
+      "scope": "workspace",
+      "readOnly": false,
+      "argumentsSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Get or create an in-memory project. Does not read disk."
+    },
+    {
+      "operation": "workspace.import",
+      "scope": "workspace",
+      "readOnly": false,
+      "argumentsSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "description": "Common Assets project schemaVersion=1; see PROTOCOL.md"
+          }
+        },
+        "required": [
+          "project"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Import a structurally valid project preserving its revision. Fails if already open."
+    },
+    {
+      "operation": "workspace.close",
+      "scope": "workspace",
+      "readOnly": false,
+      "argumentsSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Close the workspace entry; default cannot close. Does not save disk or invalidate retained runtime snapshots."
+    },
+    {
+      "operation": "types.index",
+      "scope": "project",
+      "readOnly": true,
+      "argumentsSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "description": "Get compact owner/type/version metadata. Prefer over types.list for MCP."
+    },
+    {
+      "operation": "types.get",
+      "scope": "project",
+      "readOnly": true,
+      "argumentsSchema": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "typeVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "type",
+          "typeVersion"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Get one schema and UI descriptor."
+    },
+    {
+      "operation": "types.list",
+      "scope": "project",
+      "readOnly": true,
+      "argumentsSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "description": "Legacy full descriptor catalog. Potentially large; prefer index/get."
+    },
+    {
+      "operation": "project.get",
+      "scope": "project",
+      "readOnly": true,
+      "argumentsSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "description": "Get a detached current snapshot."
+    },
+    {
+      "operation": "project.validate",
+      "scope": "project",
+      "readOnly": true,
+      "argumentsSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "description": "Common Assets project schemaVersion=1; see PROTOCOL.md"
+          }
+        },
+        "required": [
+          "project"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Validate a candidate without changing state. Structural errors throw; diagnostics allow drafts."
+    },
+    {
+      "operation": "project.replace",
+      "scope": "project",
+      "readOnly": false,
+      "argumentsSchema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "project": {
+            "type": "object",
+            "description": "Common Assets project schemaVersion=1; see PROTOCOL.md"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "project"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Atomic full-project edit; both candidate and current revision must equal expectedRevision. Returns revision+1."
+    },
+    {
+      "operation": "project.history",
+      "scope": "project",
+      "readOnly": true,
+      "argumentsSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "description": "Get session-local undo/redo revision metadata."
+    },
+    {
+      "operation": "project.undo",
+      "scope": "project",
+      "readOnly": false,
+      "argumentsSchema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "expectedRevision"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Apply history as a new edit with revision+1. Fails if unavailable or conflicted."
+    },
+    {
+      "operation": "project.redo",
+      "scope": "project",
+      "readOnly": false,
+      "argumentsSchema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "expectedRevision"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Apply history as a new edit with revision+1. Fails if unavailable or conflicted."
+    },
+    {
+      "operation": "asset.get",
+      "scope": "project",
+      "readOnly": true,
+      "argumentsSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Read a draft asset, including unsupported types."
+    },
+    {
+      "operation": "asset.resolve",
+      "scope": "project",
+      "readOnly": true,
+      "argumentsSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Read an asset only when the whole project has no validation diagnostics. Does not execute or contact Discord."
+    }
+  ],
+  "transport": {
+    "implemented": "local operation dispatcher",
+    "future": "MCP tool server and GUI call this same dispatcher; transport supplies identity and authorization",
+    "errors": "native exceptions/Result errors; no standardized MCP wire error codes yet"
+  },
+  "effects": {
+    "disk": "explicit trusted AssetProjectStore only; no disk operation exposed here",
+    "discord": "none; native adapters and registration/send remain explicit",
+    "flowExecution": false,
+    "customCodeConversion": false,
+    "discordSimulator": false
+  }
+}

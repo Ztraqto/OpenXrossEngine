@@ -1,0 +1,220 @@
+{
+  "schemaCases": [
+    {
+      "schema": {
+        "type": "string",
+        "maxLength": 1
+      },
+      "schemaValid": true,
+      "data": "🌸",
+      "dataValid": true
+    },
+    {
+      "schema": {
+        "type": "string",
+        "maxLength": 1
+      },
+      "schemaValid": true,
+      "data": "🌸x",
+      "dataValid": false
+    },
+    {
+      "schema": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 0.1
+      },
+      "schemaValid": true,
+      "data": 0.1,
+      "dataValid": true
+    },
+    {
+      "schema": {
+        "type": "number",
+        "enum": [
+          1
+        ]
+      },
+      "schemaValid": true,
+      "data": 1.0,
+      "dataValid": true
+    },
+    {
+      "schema": {
+        "type": "object",
+        "enum": [
+          {
+            "x": [
+              1
+            ]
+          }
+        ]
+      },
+      "schemaValid": true,
+      "data": {
+        "x": [
+          1.0
+        ]
+      },
+      "dataValid": true
+    },
+    {
+      "schema": {
+        "type": "integer"
+      },
+      "schemaValid": true,
+      "data": 1.0,
+      "dataValid": false
+    },
+    {
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 4
+      },
+      "schemaValid": true,
+      "data": 5,
+      "dataValid": false
+    },
+    {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "x"
+        ]
+      },
+      "schemaValid": true,
+      "data": {},
+      "dataValid": false
+    },
+    {
+      "schema": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "schemaValid": true,
+      "data": {
+        "other": 1
+      },
+      "dataValid": false
+    },
+    {
+      "schema": {
+        "type": "array",
+        "maxItems": 1,
+        "items": {
+          "type": "boolean"
+        }
+      },
+      "schemaValid": true,
+      "data": [
+        true,
+        false
+      ],
+      "dataValid": false
+    },
+    {
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "null"
+        }
+      },
+      "schemaValid": true,
+      "data": [
+        null
+      ],
+      "dataValid": true
+    },
+    {
+      "schema": {
+        "type": "string",
+        "assetType": "discord.embed"
+      },
+      "schemaValid": true,
+      "data": "welcome",
+      "dataValid": true
+    },
+    {
+      "schema": {
+        "type": "string",
+        "pattern": ".*"
+      },
+      "schemaValid": false
+    },
+    {
+      "schema": {
+        "type": "number",
+        "minimum": 2,
+        "maximum": 1
+      },
+      "schemaValid": false
+    },
+    {
+      "schema": {
+        "type": "integer",
+        "assetType": "discord.embed"
+      },
+      "schemaValid": false
+    },
+    {
+      "schema": {
+        "type": "object",
+        "required": [
+          "missing"
+        ]
+      },
+      "schemaValid": false
+    },
+    {
+      "schema": {
+        "type": "string",
+        "maxLength": -1
+      },
+      "schemaValid": false
+    }
+  ],
+  "projectCases": [
+    {
+      "json": "{\"schemaVersion\": 1, \"projectId\": \"demo\", \"revision\": 0, \"assets\": []}",
+      "valid": true
+    },
+    {
+      "json": "{\"schemaVersion\": 1, \"projectId\": \"demo\", \"revision\": 9007199254740992, \"assets\": []}",
+      "valid": false
+    },
+    {
+      "json": "{\"schemaVersion\": 1, \"projectId\": \"demo\", \"revision\": 0, \"assets\": [], \"unknown\": 1}",
+      "valid": false
+    },
+    {
+      "json": "{\"schemaVersion\": 1, \"projectId\": \"../escape\", \"revision\": 0, \"assets\": []}",
+      "valid": false
+    },
+    {
+      "json": "{\"schemaVersion\": 2, \"projectId\": \"demo\", \"revision\": 0, \"assets\": []}",
+      "valid": false
+    },
+    {
+      "json": "{\"schemaVersion\": 1, \"projectId\": \"demo\", \"revision\": 0, \"assets\": [{\"id\": \"a\", \"type\": \"custom.card\", \"typeVersion\": 1, \"data\": {}, \"references\": [\"missing\"]}]}",
+      "valid": false
+    },
+    {
+      "json": "{} {}",
+      "valid": false
+    },
+    {
+      "json": "{\"schemaVersion\":1,\"schemaVersion\":1,\"projectId\":\"demo\",\"revision\":0,\"assets\":[]}",
+      "valid": false
+    },
+    {
+      "json": "{\"schemaVersion\":1,\"projectId\":\"demo\",\"revision\":0,\"assets\":[{\"id\":\"a\",\"type\":\"custom.card\",\"typeVersion\":1,\"data\":{\"x\":1,\"x\":2},\"references\":[]}]}",
+      "valid": false
+    }
+  ]
+}

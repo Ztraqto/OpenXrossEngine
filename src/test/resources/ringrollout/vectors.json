@@ -1,0 +1,885 @@
+{
+  "definition": {
+    "service": "example-service",
+    "rings": [
+      "Private",
+      "Experimental",
+      "Preview",
+      "Beta",
+      "Master_Release"
+    ],
+    "defaultRing": "Master_Release",
+    "features": [
+      {
+        "id": "ads.delivery",
+        "safe": "off",
+        "defaultRollout": "Beta"
+      },
+      {
+        "id": "ads.paid_delivery",
+        "safe": "off",
+        "defaultRollout": null
+      },
+      {
+        "id": "ads.restrict.delivery",
+        "safe": "off",
+        "defaultRollout": null
+      }
+    ]
+  },
+  "resolution": [
+    {
+      "name": "no policy uses registered defaults",
+      "policy": null,
+      "totalShards": 4,
+      "cases": [
+        {
+          "guildId": "123456789012345678",
+          "ring": "Master_Release",
+          "values": {
+            "ads.delivery": "off",
+            "ads.paid_delivery": "off",
+            "ads.restrict.delivery": "off"
+          }
+        },
+        {
+          "guildId": null,
+          "ring": "Master_Release",
+          "values": {
+            "ads.delivery": "off",
+            "ads.paid_delivery": "off",
+            "ads.restrict.delivery": "off"
+          }
+        }
+      ]
+    },
+    {
+      "name": "guild, shard and ring precedence",
+      "policy": {
+        "schema": "oxe.ring-rollout/1",
+        "service": "example-service",
+        "revision": 1,
+        "rings": [
+          "Private",
+          "Experimental",
+          "Preview",
+          "Beta",
+          "Master_Release"
+        ],
+        "defaultRing": "Master_Release",
+        "totalShards": 4,
+        "shardRings": {
+          "3": "Beta"
+        },
+        "guildRings": {
+          "323456789012345670": "Private"
+        },
+        "features": {
+          "ads.delivery": {
+            "rollout": "Preview"
+          },
+          "ads.paid_delivery": {
+            "default": "off",
+            "rings": {
+              "Beta": "on",
+              "Master_Release": "on"
+            }
+          },
+          "ads.restrict.delivery": {
+            "default": "off",
+            "shards": {
+              "2": "on"
+            },
+            "guilds": {
+              "423456789012345671": "on"
+            }
+          },
+          "x.web_only": {
+            "default": "anything-goes"
+          }
+        }
+      },
+      "totalShards": 4,
+      "cases": [
+        {
+          "guildId": "123456789012345678",
+          "ring": "Master_Release",
+          "values": {
+            "ads.delivery": "off",
+            "ads.paid_delivery": "on",
+            "ads.restrict.delivery": "off"
+          }
+        },
+        {
+          "guildId": "323456789012345670",
+          "ring": "Private",
+          "values": {
+            "ads.delivery": "on",
+            "ads.paid_delivery": "off",
+            "ads.restrict.delivery": "off"
+          }
+        },
+        {
+          "guildId": "423456789012345671",
+          "ring": "Beta",
+          "values": {
+            "ads.delivery": "off",
+            "ads.paid_delivery": "on",
+            "ads.restrict.delivery": "on"
+          }
+        },
+        {
+          "guildId": "223456789012345679",
+          "ring": "Master_Release",
+          "values": {
+            "ads.delivery": "off",
+            "ads.paid_delivery": "on",
+            "ads.restrict.delivery": "on"
+          }
+        },
+        {
+          "guildId": null,
+          "ring": "Master_Release",
+          "values": {
+            "ads.delivery": "off",
+            "ads.paid_delivery": "on",
+            "ads.restrict.delivery": "off"
+          }
+        }
+      ]
+    },
+    {
+      "name": "shard rules ignored when totalShards differs",
+      "policy": {
+        "schema": "oxe.ring-rollout/1",
+        "service": "example-service",
+        "revision": 1,
+        "rings": [
+          "Private",
+          "Experimental",
+          "Preview",
+          "Beta",
+          "Master_Release"
+        ],
+        "defaultRing": "Master_Release",
+        "totalShards": 4,
+        "shardRings": {
+          "3": "Beta"
+        },
+        "guildRings": {
+          "323456789012345670": "Private"
+        },
+        "features": {
+          "ads.delivery": {
+            "rollout": "Preview"
+          },
+          "ads.paid_delivery": {
+            "default": "off",
+            "rings": {
+              "Beta": "on",
+              "Master_Release": "on"
+            }
+          },
+          "ads.restrict.delivery": {
+            "default": "off",
+            "shards": {
+              "2": "on"
+            },
+            "guilds": {
+              "423456789012345671": "on"
+            }
+          },
+          "x.web_only": {
+            "default": "anything-goes"
+          }
+        }
+      },
+      "totalShards": 1,
+      "cases": [
+        {
+          "guildId": "423456789012345671",
+          "ring": "Master_Release",
+          "values": {
+            "ads.delivery": "off",
+            "ads.paid_delivery": "on",
+            "ads.restrict.delivery": "on"
+          }
+        },
+        {
+          "guildId": "223456789012345679",
+          "ring": "Master_Release",
+          "values": {
+            "ads.delivery": "off",
+            "ads.paid_delivery": "on",
+            "ads.restrict.delivery": "off"
+          }
+        },
+        {
+          "guildId": "323456789012345670",
+          "ring": "Private",
+          "values": {
+            "ads.delivery": "on",
+            "ads.paid_delivery": "off",
+            "ads.restrict.delivery": "off"
+          }
+        }
+      ]
+    },
+    {
+      "name": "absent feature falls back to defaultRollout or safe",
+      "policy": {
+        "schema": "oxe.ring-rollout/1",
+        "service": "example-service",
+        "revision": 1,
+        "rings": [
+          "Private",
+          "Experimental",
+          "Preview",
+          "Beta",
+          "Master_Release"
+        ],
+        "defaultRing": "Master_Release",
+        "totalShards": 4,
+        "shardRings": {},
+        "guildRings": {
+          "123456789012345678": "Beta"
+        },
+        "features": {}
+      },
+      "totalShards": 4,
+      "cases": [
+        {
+          "guildId": "123456789012345678",
+          "ring": "Beta",
+          "values": {
+            "ads.delivery": "on",
+            "ads.paid_delivery": "off",
+            "ads.restrict.delivery": "off"
+          }
+        },
+        {
+          "guildId": "223456789012345679",
+          "ring": "Master_Release",
+          "values": {
+            "ads.delivery": "off",
+            "ads.paid_delivery": "off",
+            "ads.restrict.delivery": "off"
+          }
+        }
+      ]
+    },
+    {
+      "name": "rings map beats rollout, guild beats rings",
+      "policy": {
+        "schema": "oxe.ring-rollout/1",
+        "service": "example-service",
+        "revision": 1,
+        "rings": [
+          "Private",
+          "Experimental",
+          "Preview",
+          "Beta",
+          "Master_Release"
+        ],
+        "defaultRing": "Master_Release",
+        "totalShards": 4,
+        "shardRings": {},
+        "guildRings": {
+          "123456789012345678": "Beta",
+          "223456789012345679": "Preview",
+          "323456789012345670": "Beta"
+        },
+        "features": {
+          "ads.delivery": {
+            "rollout": "Master_Release",
+            "rings": {
+              "Beta": "off"
+            },
+            "guilds": {
+              "323456789012345670": "on"
+            }
+          }
+        }
+      },
+      "totalShards": 4,
+      "cases": [
+        {
+          "guildId": "123456789012345678",
+          "ring": "Beta",
+          "values": {
+            "ads.delivery": "off",
+            "ads.paid_delivery": "off",
+            "ads.restrict.delivery": "off"
+          }
+        },
+        {
+          "guildId": "223456789012345679",
+          "ring": "Preview",
+          "values": {
+            "ads.delivery": "on",
+            "ads.paid_delivery": "off",
+            "ads.restrict.delivery": "off"
+          }
+        },
+        {
+          "guildId": "323456789012345670",
+          "ring": "Beta",
+          "values": {
+            "ads.delivery": "on",
+            "ads.paid_delivery": "off",
+            "ads.restrict.delivery": "off"
+          }
+        },
+        {
+          "guildId": "423456789012345671",
+          "ring": "Master_Release",
+          "values": {
+            "ads.delivery": "on",
+            "ads.paid_delivery": "off",
+            "ads.restrict.delivery": "off"
+          }
+        }
+      ]
+    },
+    {
+      "name": "entry with only default",
+      "policy": {
+        "schema": "oxe.ring-rollout/1",
+        "service": "example-service",
+        "revision": 1,
+        "rings": [
+          "Private",
+          "Experimental",
+          "Preview",
+          "Beta",
+          "Master_Release"
+        ],
+        "defaultRing": "Master_Release",
+        "totalShards": 4,
+        "shardRings": {},
+        "guildRings": {},
+        "features": {
+          "ads.delivery": {
+            "default": "on"
+          }
+        }
+      },
+      "totalShards": 4,
+      "cases": [
+        {
+          "guildId": "123456789012345678",
+          "ring": "Master_Release",
+          "values": {
+            "ads.delivery": "on",
+            "ads.paid_delivery": "off",
+            "ads.restrict.delivery": "off"
+          }
+        }
+      ]
+    }
+  ],
+  "invalid": [
+    {
+      "name": "wrong schema",
+      "policy": {
+        "schema": "oxe.ring-rollout/2",
+        "service": "example-service",
+        "revision": 1,
+        "rings": [
+          "Private",
+          "Experimental",
+          "Preview",
+          "Beta",
+          "Master_Release"
+        ],
+        "defaultRing": "Master_Release",
+        "totalShards": 4,
+        "shardRings": {},
+        "guildRings": {},
+        "features": {}
+      }
+    },
+    {
+      "name": "service mismatch",
+      "policy": {
+        "schema": "oxe.ring-rollout/1",
+        "service": "other-service",
+        "revision": 1,
+        "rings": [
+          "Private",
+          "Experimental",
+          "Preview",
+          "Beta",
+          "Master_Release"
+        ],
+        "defaultRing": "Master_Release",
+        "totalShards": 4,
+        "shardRings": {},
+        "guildRings": {},
+        "features": {}
+      }
+    },
+    {
+      "name": "ring order differs from registration",
+      "policy": {
+        "schema": "oxe.ring-rollout/1",
+        "service": "example-service",
+        "revision": 1,
+        "rings": [
+          "Experimental",
+          "Private",
+          "Preview",
+          "Beta",
+          "Master_Release"
+        ],
+        "defaultRing": "Master_Release",
+        "totalShards": 4,
+        "shardRings": {},
+        "guildRings": {},
+        "features": {}
+      }
+    },
+    {
+      "name": "duplicate ring ignoring case",
+      "policy": {
+        "schema": "oxe.ring-rollout/1",
+        "service": "example-service",
+        "revision": 1,
+        "rings": [
+          "Private",
+          "private",
+          "Preview",
+          "Beta",
+          "Master_Release"
+        ],
+        "defaultRing": "Master_Release",
+        "totalShards": 4,
+        "shardRings": {},
+        "guildRings": {},
+        "features": {}
+      }
+    },
+    {
+      "name": "defaultRing not a ring",
+      "policy": {
+        "schema": "oxe.ring-rollout/1",
+        "service": "example-service",
+        "revision": 1,
+        "rings": [
+          "Private",
+          "Experimental",
+          "Preview",
+          "Beta",
+          "Master_Release"
+        ],
+        "defaultRing": "GA",
+        "totalShards": 4,
+        "shardRings": {},
+        "guildRings": {},
+        "features": {}
+      }
+    },
+    {
+      "name": "negative revision",
+      "policy": {
+        "schema": "oxe.ring-rollout/1",
+        "service": "example-service",
+        "revision": -1,
+        "rings": [
+          "Private",
+          "Experimental",
+          "Preview",
+          "Beta",
+          "Master_Release"
+        ],
+        "defaultRing": "Master_Release",
+        "totalShards": 4,
+        "shardRings": {},
+        "guildRings": {},
+        "features": {}
+      }
+    },
+    {
+      "name": "shard key with leading zero",
+      "policy": {
+        "schema": "oxe.ring-rollout/1",
+        "service": "example-service",
+        "revision": 1,
+        "rings": [
+          "Private",
+          "Experimental",
+          "Preview",
+          "Beta",
+          "Master_Release"
+        ],
+        "defaultRing": "Master_Release",
+        "totalShards": 4,
+        "shardRings": {
+          "01": "Beta"
+        },
+        "guildRings": {},
+        "features": {}
+      }
+    },
+    {
+      "name": "shard key out of range",
+      "policy": {
+        "schema": "oxe.ring-rollout/1",
+        "service": "example-service",
+        "revision": 1,
+        "rings": [
+          "Private",
+          "Experimental",
+          "Preview",
+          "Beta",
+          "Master_Release"
+        ],
+        "defaultRing": "Master_Release",
+        "totalShards": 4,
+        "shardRings": {
+          "4": "Beta"
+        },
+        "guildRings": {},
+        "features": {}
+      }
+    },
+    {
+      "name": "shard ring unknown",
+      "policy": {
+        "schema": "oxe.ring-rollout/1",
+        "service": "example-service",
+        "revision": 1,
+        "rings": [
+          "Private",
+          "Experimental",
+          "Preview",
+          "Beta",
+          "Master_Release"
+        ],
+        "defaultRing": "Master_Release",
+        "totalShards": 4,
+        "shardRings": {
+          "1": "Gamma"
+        },
+        "guildRings": {},
+        "features": {}
+      }
+    },
+    {
+      "name": "guild key too short",
+      "policy": {
+        "schema": "oxe.ring-rollout/1",
+        "service": "example-service",
+        "revision": 1,
+        "rings": [
+          "Private",
+          "Experimental",
+          "Preview",
+          "Beta",
+          "Master_Release"
+        ],
+        "defaultRing": "Master_Release",
+        "totalShards": 4,
+        "shardRings": {},
+        "guildRings": {
+          "12345": "Beta"
+        },
+        "features": {}
+      }
+    },
+    {
+      "name": "unknown top-level key",
+      "policy": {
+        "schema": "oxe.ring-rollout/1",
+        "service": "example-service",
+        "revision": 1,
+        "rings": [
+          "Private",
+          "Experimental",
+          "Preview",
+          "Beta",
+          "Master_Release"
+        ],
+        "defaultRing": "Master_Release",
+        "totalShards": 4,
+        "shardRings": {},
+        "guildRings": {},
+        "features": {},
+        "extra": true
+      }
+    },
+    {
+      "name": "unknown feature entry key",
+      "policy": {
+        "schema": "oxe.ring-rollout/1",
+        "service": "example-service",
+        "revision": 1,
+        "rings": [
+          "Private",
+          "Experimental",
+          "Preview",
+          "Beta",
+          "Master_Release"
+        ],
+        "defaultRing": "Master_Release",
+        "totalShards": 4,
+        "shardRings": {},
+        "guildRings": {},
+        "features": {
+          "ads.delivery": {
+            "enabled": true
+          }
+        }
+      }
+    },
+    {
+      "name": "invalid value characters",
+      "policy": {
+        "schema": "oxe.ring-rollout/1",
+        "service": "example-service",
+        "revision": 1,
+        "rings": [
+          "Private",
+          "Experimental",
+          "Preview",
+          "Beta",
+          "Master_Release"
+        ],
+        "defaultRing": "Master_Release",
+        "totalShards": 4,
+        "shardRings": {},
+        "guildRings": {},
+        "features": {
+          "ads.delivery": {
+            "default": "o n"
+          }
+        }
+      }
+    },
+    {
+      "name": "rollout not a ring",
+      "policy": {
+        "schema": "oxe.ring-rollout/1",
+        "service": "example-service",
+        "revision": 1,
+        "rings": [
+          "Private",
+          "Experimental",
+          "Preview",
+          "Beta",
+          "Master_Release"
+        ],
+        "defaultRing": "Master_Release",
+        "totalShards": 4,
+        "shardRings": {},
+        "guildRings": {},
+        "features": {
+          "ads.delivery": {
+            "rollout": "GA"
+          }
+        }
+      }
+    },
+    {
+      "name": "registered feature value outside on/off",
+      "policy": {
+        "schema": "oxe.ring-rollout/1",
+        "service": "example-service",
+        "revision": 1,
+        "rings": [
+          "Private",
+          "Experimental",
+          "Preview",
+          "Beta",
+          "Master_Release"
+        ],
+        "defaultRing": "Master_Release",
+        "totalShards": 4,
+        "shardRings": {},
+        "guildRings": {},
+        "features": {
+          "ads.delivery": {
+            "default": "rev:2"
+          }
+        }
+      }
+    },
+    {
+      "name": "invalid feature id",
+      "policy": {
+        "schema": "oxe.ring-rollout/1",
+        "service": "example-service",
+        "revision": 1,
+        "rings": [
+          "Private",
+          "Experimental",
+          "Preview",
+          "Beta",
+          "Master_Release"
+        ],
+        "defaultRing": "Master_Release",
+        "totalShards": 4,
+        "shardRings": {},
+        "guildRings": {},
+        "features": {
+          "Ads.Delivery": {
+            "default": "on"
+          }
+        }
+      }
+    },
+    {
+      "name": "totalShards zero",
+      "policy": {
+        "schema": "oxe.ring-rollout/1",
+        "service": "example-service",
+        "revision": 1,
+        "rings": [
+          "Private",
+          "Experimental",
+          "Preview",
+          "Beta",
+          "Master_Release"
+        ],
+        "defaultRing": "Master_Release",
+        "totalShards": 0,
+        "shardRings": {},
+        "guildRings": {},
+        "features": {}
+      }
+    },
+    {
+      "name": "feature shard override key out of range",
+      "policy": {
+        "schema": "oxe.ring-rollout/1",
+        "service": "example-service",
+        "revision": 1,
+        "rings": [
+          "Private",
+          "Experimental",
+          "Preview",
+          "Beta",
+          "Master_Release"
+        ],
+        "defaultRing": "Master_Release",
+        "totalShards": 4,
+        "shardRings": {},
+        "guildRings": {},
+        "features": {
+          "ads.restrict.delivery": {
+            "shards": {
+              "9": "on"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "name": "monotonic revisions",
+      "steps": [
+        {
+          "policy": {
+            "schema": "oxe.ring-rollout/1",
+            "service": "example-service",
+            "revision": 2,
+            "rings": [
+              "Private",
+              "Experimental",
+              "Preview",
+              "Beta",
+              "Master_Release"
+            ],
+            "defaultRing": "Master_Release",
+            "totalShards": 4,
+            "shardRings": {},
+            "guildRings": {},
+            "features": {}
+          },
+          "expect": "APPLIED"
+        },
+        {
+          "policy": {
+            "schema": "oxe.ring-rollout/1",
+            "service": "example-service",
+            "revision": 2,
+            "rings": [
+              "Private",
+              "Experimental",
+              "Preview",
+              "Beta",
+              "Master_Release"
+            ],
+            "defaultRing": "Master_Release",
+            "totalShards": 4,
+            "shardRings": {},
+            "guildRings": {},
+            "features": {}
+          },
+          "expect": "CONFIRMED"
+        },
+        {
+          "policy": {
+            "schema": "oxe.ring-rollout/1",
+            "service": "example-service",
+            "revision": 1,
+            "rings": [
+              "Private",
+              "Experimental",
+              "Preview",
+              "Beta",
+              "Master_Release"
+            ],
+            "defaultRing": "Master_Release",
+            "totalShards": 4,
+            "shardRings": {},
+            "guildRings": {},
+            "features": {}
+          },
+          "expect": "REJECTED"
+        },
+        {
+          "policy": {
+            "schema": "oxe.ring-rollout/1",
+            "service": "example-service",
+            "revision": 2,
+            "rings": [
+              "Private",
+              "Experimental",
+              "Preview",
+              "Beta",
+              "Master_Release"
+            ],
+            "defaultRing": "Beta",
+            "totalShards": 4,
+            "shardRings": {},
+            "guildRings": {},
+            "features": {}
+          },
+          "expect": "REJECTED"
+        },
+        {
+          "policy": {
+            "schema": "oxe.ring-rollout/1",
+            "service": "example-service",
+            "revision": 3,
+            "rings": [
+              "Private",
+              "Experimental",
+              "Preview",
+              "Beta",
+              "Master_Release"
+            ],
+            "defaultRing": "Beta",
+            "totalShards": 4,
+            "shardRings": {},
+            "guildRings": {},
+            "features": {}
+          },
+          "expect": "APPLIED"
+        }
+      ]
+    }
+  ]
+}

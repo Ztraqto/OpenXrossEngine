@@ -1,0 +1,337 @@
+{
+  "protocol": 1,
+  "types": [
+    {
+      "type": "discord.embed",
+      "typeVersion": 1,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "color": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16777215
+          },
+          "image": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "thumbnail": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "footer": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "maxLength": 2048
+              },
+              "iconUrl": {
+                "type": "string",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "author": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "url": {
+                "type": "string",
+                "maxLength": 2048
+              },
+              "iconUrl": {
+                "type": "string",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "value": {
+                  "type": "string",
+                  "maxLength": 1024
+                },
+                "inline": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "name",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 25
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "ui": {
+        "label": "discord.embed",
+        "category": "discord"
+      }
+    },
+    {
+      "type": "discord.command",
+      "typeVersion": 1,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 32
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "string",
+                    "integer",
+                    "boolean",
+                    "user",
+                    "channel",
+                    "role",
+                    "number"
+                  ]
+                },
+                "required": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "name",
+                "description",
+                "type"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 25
+          },
+          "reply": {
+            "type": "string",
+            "maxLength": 96,
+            "assetType": "discord.message"
+          },
+          "ephemeral": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "reply"
+        ],
+        "additionalProperties": false
+      },
+      "ui": {
+        "label": "discord.command",
+        "category": "discord"
+      }
+    },
+    {
+      "type": "discord.components",
+      "typeVersion": 1,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "label": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "style": {
+                    "type": "string",
+                    "enum": [
+                      "primary",
+                      "secondary",
+                      "success",
+                      "danger",
+                      "link"
+                    ]
+                  },
+                  "url": {
+                    "type": "string",
+                    "maxLength": 2048
+                  },
+                  "disabled": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "label",
+                  "style"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 5
+            },
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": false
+      },
+      "ui": {
+        "label": "discord.components",
+        "category": "discord"
+      }
+    },
+    {
+      "type": "discord.message",
+      "typeVersion": 1,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "embeds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 96,
+              "assetType": "discord.embed"
+            },
+            "maxItems": 10
+          },
+          "components": {
+            "type": "string",
+            "maxLength": 96,
+            "assetType": "discord.components"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "ui": {
+        "label": "discord.message",
+        "category": "discord"
+      }
+    },
+    {
+      "type": "core.flow",
+      "typeVersion": 1,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "entry": {
+            "type": "string",
+            "maxLength": 96
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 96
+                },
+                "type": {
+                  "type": "string",
+                  "maxLength": 96
+                },
+                "typeVersion": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                },
+                "data": {
+                  "type": "object"
+                },
+                "next": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 96
+                  },
+                  "maxItems": 32
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "typeVersion",
+                "data",
+                "next"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "entry",
+          "nodes"
+        ],
+        "additionalProperties": false
+      },
+      "ui": {
+        "label": "core.flow",
+        "category": "core"
+      }
+    }
+  ]
+}

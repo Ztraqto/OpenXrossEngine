@@ -1,0 +1,48 @@
+.gradle/
+.idea/
+build/
+out/
+*.iml
+
+/data/
+/plugins/
+logs/
+xross.aits.config.json
+xecute.aits.config.json
+xecute.aits.settings.json
+*.db
+*.db-shm
+*.db-wal
+
+# Local credentials / deployment-only material
+key.xet
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+xross.config.local.json
+xross.config.json
+
+!.gitkeep
+
+system-plugins/*.jar
+# Fingerprint trust stores are deployment-specific. Publish an example instead.
+system-plugins/trusted.sha256
+release/
+*-source.zip
+# 1.8.0 EEOB store (encrypted, but may hold a sealed or weak key) and quarantined stores.
+/eeob/
+eeob.quarantine-*/
+*.eeob
+
+# Quicluster enrollment receipts are local deployment state.
+*.quick-join.json
+*.quicluster.json
+
+# Internal historical and product-specific notes are not public source.
+docs/HISTORY.md
+docs/ENGINE_ALIGNMENT.md
+OPENXROSS_SYSTEM_PLUGIN_SHARD_SPEC.md
