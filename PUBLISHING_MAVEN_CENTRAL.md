@@ -3,7 +3,7 @@
 Target coordinate:
 
 ```text
-com.ztraqto.openxross:openxross-engine:2.0.0
+com.ztraqto.openxross:openxross-engine:2.0.1
 ```
 
 Ztraqto controls `ztraqto.com`, so request the Maven Central namespace `com.ztraqto` and verify ownership using the TXT record provided by Central Publisher Portal.
@@ -32,6 +32,6 @@ repositories {
 }
 
 dependencies {
-    implementation("com.ztraqto.openxross:openxross-engine:2.0.0")
+    implementation("com.ztraqto.openxross:openxross-engine:2.0.1")
 }
 ```

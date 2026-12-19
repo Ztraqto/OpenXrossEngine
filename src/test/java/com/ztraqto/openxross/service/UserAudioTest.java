@@ -43,6 +43,7 @@ class UserAudioTest {
         var current = handler;
         ids.add(9L);
         assertFalse(current.canReceiveCombined());
+        assertFalse(current.canReceiveEncoded());
         assertTrue(current.canReceiveUser());
         current.handleUserAudio(samples(7, 258));
         current.handleUserAudio(samples(8, 11));
@@ -64,6 +65,54 @@ class UserAudioTest {
         assertNull(handler);
         current.handleUserAudio(samples(7, 1));
         assertTrue(frames.isEmpty());
+    }
+
+    private OpusPacket packet(long id) {
+        var silence = java.nio.ByteBuffer.wrap(new byte[]{(byte) 0xf8, -1, -2});
+        var raw = new net.dv8tion.jda.internal.audio.AudioPacket((char) 65535, -2, -1, silence);
+        return new OpusPacket(raw, id, null);
+    }
+
+    @Test void forwardsOpusWithoutDecoderAndPreservesRtpMetadata() {
+        var frames = new HashMap<Long, VoiceService.OpusFrame>();
+        var subscription = voice.receiveUserOpus(channel, Set.of(7L, 8L), frames::put);
+        var current = handler;
+        assertTrue(current.canReceiveEncoded());
+        assertFalse(current.canReceiveUser());
+        assertFalse(current.canReceiveCombined());
+        assertThrows(IllegalStateException.class, () -> voice.receiveUserAudio(channel, Set.of(7L), (id, pcm) -> {}));
+        var first = packet(7);
+        current.handleEncodedAudio(first);
+        current.handleEncodedAudio(packet(8));
+        current.handleEncodedAudio(packet(9));
+        assertEquals(Set.of(7L, 8L), frames.keySet());
+        var frame = frames.get(7L);
+        assertEquals(65535, frame.sequence());
+        assertEquals(4294967294L, frame.timestamp());
+        assertEquals(4294967295L, frame.ssrc());
+        assertArrayEquals(new byte[]{(byte) 0xf8, -1, -2}, frame.payload());
+        frame.payload()[0] = 0;
+        assertArrayEquals(first.getOpusAudio(), frames.get(8L).payload());
+        frames.clear();
+        connected = 43;
+        current.handleEncodedAudio(first);
+        connected = 42;
+        deaf = true;
+        current.handleEncodedAudio(first);
+        deaf = false;
+        subscription.close();
+        assertNull(handler);
+        current.handleEncodedAudio(first);
+        assertTrue(frames.isEmpty());
+    }
+
+    @Test void opusFailureDisablesDeliveryAndShutdownDetaches() {
+        var subscription = voice.receiveUserOpus(channel, Set.of(7L), (id, frame) -> { throw new IllegalStateException(); });
+        handler.handleEncodedAudio(packet(7));
+        assertFalse(handler.canReceiveEncoded());
+        voice.stopReceiving();
+        assertNull(handler);
+        subscription.close();
     }
 
     @Test void failsClosedAndRespectsOtherReceivers() {

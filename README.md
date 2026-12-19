@@ -1,6 +1,6 @@
 # OpenXrossEngine
 
-> Ztraqto namespace: `com.ztraqto.openxross`. OpenXrossEngine 2.0.0 uses the Ztraqto `com.ztraqto.openxross` namespace introduced for the public OSS line. The `com.ztraqto.openxross` namespace replaces the pre-release `org.nestware.xross` package namespace.
+> Ztraqto namespace: `com.ztraqto.openxross`. OpenXrossEngine 2.0.1 uses the Ztraqto `com.ztraqto.openxross` namespace introduced for the public OSS line. The `com.ztraqto.openxross` namespace replaces the pre-release `org.nestware.xross` package namespace.
 
 OpenXrossEngine is a reusable Java 17 runtime for Discord bots. It provides
 slash-command registration, hot-reloadable plugins, shared settings, voice,
@@ -11,7 +11,7 @@ change from the pre-release `org.nestware.xross` package, so existing Xross plug
 must update their imports when migrating to this release. Product identity is supplied by the
 embedding Bot rather than hard-coded in the engine.
 
-## New in 2.0.0
+## Voice in 2.0.1
 
 ### Per-user voice audio
 
@@ -25,8 +25,22 @@ VoiceService.Subscription subscription = voice.receiveUserAudio(channel, consent
         (userId, pcm) -> processor.offer(userId, pcm));
 ```
 
+For raw Opus, replace the PCM subscription with the following call.
+
+```java
+VoiceService.Subscription subscription = voice.receiveUserOpus(channel, consentingUserIds,
+        (userId, frame) -> opusQueue.offer(userId, frame));
+```
+
+`VoiceService.OpusFrame` provides `payload()` (one raw Opus packet, without
+RTP or Ogg headers), `sequence()` (unsigned 16-bit), `timestamp()` (unsigned
+32-bit, 48 kHz RTP clock) and `ssrc()` (unsigned 32-bit). The listener owns
+the payload array. Packets arrive without PCM decoding, reordering or loss
+concealment. Track sequence wraparound and stream changes per speaker.
+Close the current subscription before switching between PCM and Opus.
+
 Pass a nonempty `Set<Long>` of consenting user IDs. Supply a nonblocking processor
-with a bounded queue. The callback runs on JDA's audio thread and owns each fresh
+with a bounded queue. Both callbacks run on JDA's audio thread. The PCM listener owns each fresh
 buffer of signed 16-bit big-endian stereo PCM at 48 kHz. Frames arrive per speaker
 without mixing, silence padding or automatic storage.
 Call `subscription.close()` on consent withdrawal, disconnect, channel change or
@@ -38,6 +52,8 @@ until the subscription is closed and replaced.
 Discord voice uses libdave-jvm for DAVE encryption. The distribution includes
 Windows x64, Linux glibc x64/arm64 and macOS natives. The bot needs permission
 to connect and must be able to hear the channel.
+
+## Other features introduced in 2.0.0
 
 Plugins can send announcements to a system channel or a uniquely named channel using [ChannelUtil](docs/CHANNEL_UTIL_2.0.md). OXE can use SoraneDB and join a compatible Quicluster; the interoperability tests and their limits are described in [Sorane interoperability](docs/SORANE_INTEROP_2.0.md).
 
@@ -180,7 +196,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.ztraqto.openxross:openxross-engine:2.0.0'
+    implementation 'com.ztraqto.openxross:openxross-engine:2.0.1'
 }
 ```
 

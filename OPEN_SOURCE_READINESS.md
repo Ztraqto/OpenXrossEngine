@@ -1,6 +1,6 @@
 # Open-source publication readiness
 
-OpenXrossEngine 2.0.0 is prepared as Apache-2.0 source. `gradlew githubSourceZip` builds the public source archive from an explicit allowlist, checks required files and scans for several common credential formats. The scan is not exhaustive. Review the archive and any changes before publication.
+OpenXrossEngine 2.0.1 is prepared as Apache-2.0 source. `gradlew githubSourceZip` builds the public source archive from an explicit allowlist, checks required files and scans for several common credential formats. The scan is not exhaustive. Review the archive and any changes before publication.
 
 Local consolidated historical notes and product-specific design material are excluded from public archives and ignored by Git. Plugins run as trusted in-process code; see `SECURITY.md` before deployment.
 

@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Objects;
 import net.dv8tion.jda.api.audio.AudioReceiveHandler;
+import net.dv8tion.jda.api.audio.OpusPacket;
 import net.dv8tion.jda.api.audio.UserAudio;
 import net.dv8tion.jda.api.managers.AudioManager;
 import java.util.concurrent.ConcurrentHashMap;
@@ -210,6 +211,15 @@ public class VoiceService implements IService, IDatabaseOwner {
         void onAudio(long userId, byte[] pcm);
     }
 
+    /** Raw Opus payload with unsigned RTP fields. The listener owns the payload array. */
+    public record OpusFrame(int sequence, long timestamp, long ssrc, byte[] payload) {}
+
+    @FunctionalInterface
+    public interface UserOpusListener {
+        /** Called on the audio thread in arrival order. Do not block. */
+        void onOpus(long userId, OpusFrame frame);
+    }
+
     public interface Subscription extends AutoCloseable {
         @Override void close();
     }
@@ -219,7 +229,20 @@ public class VoiceService implements IService, IDatabaseOwner {
      * One subscription per guild. Close on consent withdrawal, disconnect or plugin unload.
      * This does not join the channel, change self-deafen, or record to disk.
      */
-    public synchronized Subscription receiveUserAudio(AudioChannel channel, Set<Long> userIds, UserAudioListener listener) {
+    public Subscription receiveUserAudio(AudioChannel channel, Set<Long> userIds, UserAudioListener listener) {
+        return subscribe(channel, userIds, Objects.requireNonNull(listener), null);
+    }
+
+    /**
+     * Receive separate Opus packets without decoding to PCM. The same consent, channel and
+     * lifetime rules as receiveUserAudio apply. Close the current subscription to switch formats.
+     */
+    public Subscription receiveUserOpus(AudioChannel channel, Set<Long> userIds, UserOpusListener listener) {
+        return subscribe(channel, userIds, null, Objects.requireNonNull(listener));
+    }
+
+    private synchronized Subscription subscribe(AudioChannel channel, Set<Long> userIds,
+                                                UserAudioListener pcm, UserOpusListener opus) {
         if (stopped) throw new IllegalStateException("Voice service stopped");
         var ids = Set.copyOf(userIds);
         if (ids.isEmpty()) throw new IllegalArgumentException("Select at least one consenting user");
@@ -228,7 +251,7 @@ public class VoiceService implements IService, IDatabaseOwner {
         AudioManager manager = guild.getAudioManager();
         if (receivers.containsKey(guildId) || manager.getReceivingHandler() != null)
             throw new IllegalStateException("An audio receiver is already installed");
-        Receiver receiver = new Receiver(manager, channel.getIdLong(), ids, Objects.requireNonNull(listener));
+        Receiver receiver = new Receiver(manager, channel.getIdLong(), ids, pcm, opus);
         manager.setReceivingHandler(receiver);
         receivers.put(guildId, receiver);
         return () -> detach(guildId, receiver);
@@ -250,18 +273,40 @@ public class VoiceService implements IService, IDatabaseOwner {
         private final long channelId;
         private final Set<Long> ids;
         private final UserAudioListener listener;
+        private final UserOpusListener opus;
         private volatile boolean active = true;
 
-        Receiver(AudioManager manager, long channelId, Set<Long> ids, UserAudioListener listener) {
+        Receiver(AudioManager manager, long channelId, Set<Long> ids, UserAudioListener listener, UserOpusListener opus) {
             this.manager = manager;
             this.channelId = channelId;
             this.ids = ids;
             this.listener = listener;
+            this.opus = opus;
         }
 
         @Override public boolean canReceiveUser() {
+            return listener != null && receiving();
+        }
+
+        @Override public boolean canReceiveEncoded() {
+            return opus != null && receiving();
+        }
+
+        private boolean receiving() {
+            if (!active) return false;
             var connected = manager.getConnectedChannel();
             return active && connected != null && connected.getIdLong() == channelId && !manager.isSelfDeafened();
+        }
+
+        @Override public void handleEncodedAudio(OpusPacket packet) {
+            long userId = packet.getUserId();
+            if (!ids.contains(userId) || !canReceiveEncoded()) return;
+            try {
+                opus.onOpus(userId, new OpusFrame(packet.getSequence(), Integer.toUnsignedLong(packet.getTimestamp()),
+                        Integer.toUnsignedLong(packet.getSSRC()), packet.getOpusAudio()));
+            } catch (RuntimeException failure) {
+                disable();
+            }
         }
 
         @Override public void handleUserAudio(UserAudio audio) {
@@ -270,9 +315,13 @@ public class VoiceService implements IService, IDatabaseOwner {
             try {
                 listener.onAudio(userId, audio.getAudioData(1.0));
             } catch (RuntimeException failure) {
-                active = false;
-                logger.warn("Disabled failing voice listener. Close its subscription before subscribing again.");
+                disable();
             }
+        }
+
+        private void disable() {
+            active = false;
+            logger.warn("Disabled failing voice listener. Close its subscription before subscribing again.");
         }
     }
 

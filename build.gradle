@@ -5,7 +5,7 @@ plugins {
 }
 
 group = 'com.ztraqto.openxross'
-version = '2.0.0'
+version = '2.0.1'
 
 // 要件4.5: Java 17以上
 java {

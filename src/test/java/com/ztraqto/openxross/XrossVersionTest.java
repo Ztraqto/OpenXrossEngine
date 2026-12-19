@@ -7,6 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class XrossVersionTest {
     @Test
     void sourceVersionMatchesRelease() {
-        assertEquals("2.0.0", XrossVersion.VERSION);
+        assertEquals("2.0.1", XrossVersion.VERSION);
     }
 }
